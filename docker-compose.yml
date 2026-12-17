@@ -1,0 +1,40 @@
+﻿services:
+  # 1. Akilli Trafik Polisi (Dis dunyaya acik tek kapi)
+  gateway:
+    image: nginx:alpine
+    container_name: cloud-nginx-gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-1
+      - api-2
+    networks:
+      - private-cloud-net
+
+  # 2. Birinci Backend Sunucusu (Disariya kapali)
+  api-1:
+    image: nginxdemos/hello:plain-text
+    container_name: backend-node-1
+    networks:
+      - private-cloud-net
+
+  # 3. Ikinci Yedek Backend Sunucusu (Disariya kapali)
+  api-2:
+    image: nginxdemos/hello:plain-text
+    container_name: backend-node-2
+    networks:
+      - private-cloud-net
+
+  # 4. Super Hizli RAM Bellegi (Redis)
+  redis-cache:
+    image: redis:alpine
+    container_name: cloud-redis-cache
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
+    networks:
+      - private-cloud-net
+
+networks:
+  private-cloud-net:
+    driver: bridge

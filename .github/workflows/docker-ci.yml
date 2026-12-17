@@ -1,0 +1,17 @@
+name: "Docker Compose & Nginx Config CI"
+on:
+  push:
+    branches: [ "main" ]
+jobs:
+  validate-architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose Syntax
+        run: docker compose config -q
+      - name: Start Services & Test Load Balancing
+        run: |
+          docker compose up -d
+          sleep 3
+          curl -f http://localhost:8080
+          docker compose down
